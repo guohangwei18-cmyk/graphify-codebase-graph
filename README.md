@@ -1,7 +1,9 @@
-# Graphify Codebase Knowledge Graph — 实践 Demo
+# Graphify Codebase Knowledge Graph — Demo
 
-> 用 [graphify](https://github.com/Graphify-Labs/graphify) 把一个真实的 Python 代码库解析成
-> **可查询的知识图谱**（GraphRAG 方向），全程在普通笔记本上本地完成。
+> Turn a real Python codebase (~30k LOC) into a **queryable knowledge graph** with
+> [graphify](https://github.com/Graphify-Labs/graphify) — entirely local, zero API cost.
+
+**1825 nodes · 3748 edges · 87 communities · ≈25s total runtime**
 
 [English](#english) | [简体中文](#简体中文)
 
@@ -11,99 +13,142 @@
 
 ### 这是什么
 
-本仓库是我对 **知识图谱 / GraphRAG** 技术的一次动手实践：使用开源工具 graphify，
-把一个约 3 万行的 Python 代码库（graphify 自身源码）解析成一张包含
-**1825 个节点、3748 条边、87 个语义社区** 的知识图谱，并支持用自然语言查询。
+使用开源工具 [graphify](https://github.com/Graphify-Labs/graphify)，将 graphify 自身约 3 万行 Python 源码解析为一张**可查询的知识图谱**（GraphRAG），并支持自然语言检索。一次对知识图谱技术的完整动手实践。
 
-> ⚠️ 说明：graphify 是 [Graphify-Labs](https://github.com/Graphify-Labs/graphify) 的开源项目，**版权归原作者**。
-> 本仓库不是 graphify 本体，而是我基于它完成的**分析产物 + 部署/使用文档**，用于展示我对该技术栈的掌握。
+> ⚠️ graphify 版权归属 [Graphify-Labs](https://github.com/Graphify-Labs/graphify)。本仓库不是 graphify 本体，仅包含基于它产生的**分析产物与部署文档**。
 
-### 成果一览
+### 成果概览
 
 | 指标 | 数值 |
 |---|---|
-| 语料 | 52 个 Python 源文件 |
-| 图规模 | 1825 节点 · 3748 边 · 87 社区 |
-| 边质量 | 91% EXTRACTED（源码显式）· 9% INFERRED（推理） |
-| 代码解析成本 | **0**（tree-sitter 本地 AST，无需联网/API） |
-| 社区命名成本 | ~12k tokens（DeepSeek，<1 分钱） |
-| 总耗时 | 约 25 秒 |
+| 语料规模 | 52 个 Python 源文件，~30k LOC |
+| 图谱规模 | 1825 节点 · 3748 边 · 87 语义社区 |
+| 边组成 | 91% EXTRACTED（源码显式关系）· 9% INFERRED（推理） |
+| 代码解析成本 | **$0**（tree-sitter 本地 AST，无需联网） |
+| 社区命名成本 | ~12k tokens（DeepSeek，< 1 分） |
+| 总耗时 | ≈ 25 秒 |
 
-### 产物文件
+### 产物说明
 
-| 文件 | 说明 |
-|---|---|
-| [`graphify-out/graph.html`](graphify-out/graph.html) | 交互式力导向图，浏览器打开可点击/搜索/筛选 |
-| [`graphify-out/GRAPH_REPORT.md`](graphify-out/GRAPH_REPORT.md) | 分析报告：god 节点、社区结构、建议问题 |
-| [`graphify-out/graph.json`](graphify-out/graph.json) | 完整图数据，可直接查询 |
-| [`docs/部署与使用说明.md`](docs/部署与使用说明.md) | 完整部署/复现/查询文档 |
+| 文件 | 类型 | 用途 |
+|---|---|---|
+| [`graphify-out/graph.html`](graphify-out/graph.html) | 交互可视化 | 浏览器打开，点击/搜索/筛选节点 |
+| [`graphify-out/graph.json`](graphify-out/graph.json) | 结构化数据 | 完整图数据，供 CLI 查询或二次开发 |
+| [`graphify-out/GRAPH_REPORT.md`](graphify-out/GRAPH_REPORT.md) | 分析报告 | god 节点、社区结构、建议查询问题 |
+| [`docs/部署与使用说明.md`](docs/部署与使用说明.md) | 操作文档 | 完整部署、复现、查询步骤 |
 
-### 涉及的技术栈
+### 技术栈
 
-`知识图谱` · `GraphRAG` · `tree-sitter AST` · `Leiden 社区发现` ·
-`networkx` · `LLM 语义抽取(DeepSeek)` · `MCP server`
+`Python` · `tree-sitter AST` · `NetworkX` · `Leiden 社区发现` · `LLM (DeepSeek)` · `GraphRAG` · `MCP Server`
 
-### 我做了什么
+### 实践流程
 
-1. 用 `uv` 在多 Python 版本共存的环境下隔离安装 graphify CLI。
-2. 通过 `.graphifyignore` 控制语料范围，跑通**纯代码、零 API Key、全离线**的图构建。
-3. 用 Leiden 算法做社区发现，并接入 **DeepSeek** 后端给 87 个社区做语义命名。
-4. 用 `explain` / `path` / `query` 三种方式对图做检索验证。
+1. **环境隔离：** 用 `uv` 在多 Python 版本共存环境下安装 graphify CLI
+2. **全离线构图：** 通过 `.graphifyignore` 控制语料，tree-sitter 本地 AST 解析，零 API 调用
+3. **社区发现与命名：** Leiden 算法发现 87 个社区，DeepSeek 为每个社区生成语义标签
+4. **多维检索验证：** 分别使用 `explain` / `path` / `query` 检验图谱质量
 
-### 如何复现
-
-见 [`docs/部署与使用说明.md`](docs/部署与使用说明.md)。核心命令：
+### 快速复现
 
 ```powershell
+# 安装
 uv tool install "graphifyy[openai]"
-graphify extract "<你的代码目录>" --no-label      # 本地构图，零成本
-graphify cluster-only "<你的代码目录>"            # 生成报告 + graph.html
 
-# 可选：接 LLM 给社区命名（这里用 DeepSeek）
-$env:DEEPSEEK_API_KEY = "你的key"
-graphify label "<你的代码目录>" --backend deepseek
+# 离线构图（零成本）
+graphify extract "<代码目录>" --no-label
+graphify cluster-only "<代码目录>"
+
+# 可选：LLM 社区命名（DeepSeek）
+$env:DEEPSEEK_API_KEY = "sk-xxx"
+graphify label "<代码目录>" --backend deepseek
 ```
 
 ### 查询示例
 
 ```powershell
 $g = "graphify-out\graph.json"
-graphify explain "main" --graph $g                 # 解释某节点及其连接
-graphify path "A" "B" --graph $g                   # 追踪两个概念的最短路径
-graphify query "什么把鉴权连到数据库?" --graph $g   # 自然语言问 → 返回子图
+
+# 解释节点及其连接关系
+graphify explain "main" --graph $g
+
+# 查找两个概念间的最短路径
+graphify path "auth" "database" --graph $g
+
+# 自然语言查询
+graphify query "认证模块如何连接数据库?" --graph $g
 ```
 
 ---
 
 ## English
 
-### What is this
+### Overview
 
-A hands-on demo of **Knowledge Graph / GraphRAG**: I used the open-source tool
-[graphify](https://github.com/Graphify-Labs/graphify) to turn a real Python codebase
-into a queryable knowledge graph — **1825 nodes, 3748 edges, 87 semantic communities** —
-entirely on a laptop.
+A hands-on demo of **Knowledge Graph / GraphRAG**: using the open-source tool
+[graphify](https://github.com/Graphify-Labs/graphify), I parsed ~30k lines of Python
+into a queryable knowledge graph — entirely on a laptop, no cloud API required.
 
-> ⚠️ graphify is an open-source project by [Graphify-Labs](https://github.com/Graphify-Labs/graphify)
-> (**copyright belongs to the original authors**). This repo is **not** graphify itself —
-> it contains the analysis artifacts and deployment docs I produced with it.
+> ⚠️ graphify is an open-source project by [Graphify-Labs](https://github.com/Graphify-Labs/graphify).
+> This repo contains only the **analysis artifacts and docs** I produced with it.
 
-### Results
+### Key Metrics
 
-- Corpus: 52 Python files → 1825 nodes / 3748 edges / 87 communities
-- 91% EXTRACTED edges, code parsing cost **$0** (local tree-sitter AST)
-- Community labeling via DeepSeek (~12k tokens, negligible cost)
+| Metric | Value |
+|---|---|
+| Corpus | 52 Python files, ~30k LOC |
+| Graph Scale | 1825 nodes · 3748 edges · 87 communities |
+| Edge Quality | 91% EXTRACTED · 9% INFERRED |
+| Code Parsing Cost | **$0** (local tree-sitter AST) |
+| Community Labeling | ~12k tokens (DeepSeek) |
+| Total Runtime | ≈ 25 seconds |
 
-### Stack
+### Artifacts
 
-`Knowledge Graph` · `GraphRAG` · `tree-sitter AST` · `Leiden community detection` ·
-`networkx` · `LLM semantic extraction (DeepSeek)` · `MCP server`
+| File | Type | Description |
+|---|---|---|
+| [`graphify-out/graph.html`](graphify-out/graph.html) | Visualization | Interactive force-directed graph in browser |
+| [`graphify-out/graph.json`](graphify-out/graph.json) | Structured Data | Full graph data for CLI query or reuse |
+| [`graphify-out/GRAPH_REPORT.md`](graphify-out/GRAPH_REPORT.md) | Report | God nodes, community structure, suggested queries |
+| [`docs/部署与使用说明.md`](docs/部署与使用说明.md) | Guide | Full deployment & reproduction steps |
 
-See [`docs/部署与使用说明.md`](docs/部署与使用说明.md) for full reproduction steps.
+### Tech Stack
+
+`Python` · `tree-sitter AST` · `NetworkX` · `Leiden Community Detection` · `LLM (DeepSeek)` · `GraphRAG` · `MCP Server`
+
+### Quick Start
+
+```powershell
+# Install
+uv tool install "graphifyy[openai]"
+
+# Offline graph construction (zero cost)
+graphify extract "<codebase>" --no-label
+graphify cluster-only "<codebase>"
+
+# Optional: LLM-powered community labeling
+$env:DEEPSEEK_API_KEY = "sk-xxx"
+graphify label "<codebase>" --backend deepseek
+```
+
+### Query Examples
+
+```powershell
+$g = "graphify-out\graph.json"
+
+# Explain a node and its connections
+graphify explain "main" --graph $g
+
+# Find shortest path between two concepts
+graphify path "auth" "database" --graph $g
+
+# Natural language query
+graphify query "How does auth connect to database?" --graph $g
+```
+
+For full documentation, see [`docs/部署与使用说明.md`](docs/部署与使用说明.md).
 
 ---
 
 ## 致谢 / Credits
 
-- Tool: [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) (MIT)
-- 本仓库仅为学习实践产物，图数据来源于 graphify 自身源码。
+- [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) (MIT) — the tool that made this possible

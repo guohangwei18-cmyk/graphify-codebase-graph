@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+# Python
+__pycache__/
+*.pyc
+.venv/
+# graphify local-only
+graphify-out/cost.json
+graphify-out/cache/

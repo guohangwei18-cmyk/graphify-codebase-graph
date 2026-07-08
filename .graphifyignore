@@ -1,0 +1,8 @@
+# Example .graphifyignore — restrict a corpus to code only (zero-API-key demo)
+# Same syntax as .gitignore, including ! negation.
+*.md
+*.txt
+*.rst
+*.html
+*.yaml
+*.yml
